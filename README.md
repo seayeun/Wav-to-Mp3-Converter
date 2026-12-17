@@ -1,6 +1,6 @@
 <p align="center">
   <img
-    src="https://raw.githubusercontent.com/seayeun/Wav-to-Mp3-Converter/06bc3ea994e028488b08b784e8e5400c36639f9c/wav-to-mp3-preview.svg"
+    src="https://raw.githubusercontent.com/seayeun/Wav-to-Mp3-Converter/5c0d7aa1b906275dba777fb73d2efc1f1c8dd9b9/wav-mp3-features.svg"
     alt="img"
     width="100%"
   />
