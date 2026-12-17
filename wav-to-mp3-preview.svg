@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="t d" xmlns:c2pa="http://c2pa.org/manifest">
+<title id="t">Wav to mp3 converter</title>
+<desc id="d">Animated preview: a WAV file is dropped, converted to MP3 with a progress bar, then ready to download.</desc>
+<defs>
+  <linearGradient id="hero" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eceaff"/><stop offset="1" stop-color="#c9c3f3"/></linearGradient>
+  <linearGradient id="coin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8e5ff"/><stop offset="1" stop-color="#8f86dc"/></linearGradient>
+  <radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".4" stop-color="#b9b3ee" stop-opacity=".6"/><stop offset="1" stop-color="#b9b3ee" stop-opacity="0"/></radialGradient>
+  <radialGradient id="spark"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#b9b3ee"/><stop offset="1" stop-color="#b9b3ee" stop-opacity="0"/></radialGradient>
+  <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#cfc9ff" opacity=".8"/><circle cx="6.5" cy="6" r="1.2" fill="#9d92ee" opacity=".75"/></pattern>
+  <pattern id="dots2" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="translate(4 4)"><circle cx="2" cy="2" r="1.6" fill="#cfc9ff" opacity=".8"/><circle cx="6.5" cy="6" r="1.2" fill="#9d92ee" opacity=".75"/></pattern>
+  <clipPath id="clipHero"><rect x="24" y="68" width="912" height="548" rx="28"/></clipPath>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="20" stdDeviation="18" flood-color="#272240" flood-opacity=".28"/></filter>
+  <path id="star" d="M12 1c1 5 3 7 5 8 2 1 5 1 7 3-2 2-5 2-7 3-2 1-4 3-5 8-1-5-3-7-5-8-2-1-5-1-7-3 2-2 5-2 7-3 2-1 4-3 5-8z"/>
+</defs>
+<style>
+  text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#272240}
+  .m{fill:#6b6785}
+  .spin{transform-box:fill-box;transform-origin:center;animation:spin 24s linear infinite}
+  .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 3.2s ease-in-out infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes pulse{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
+  .c0{animation:bob 7s ease-in-out infinite}
+  .c1{animation:bob 9s ease-in-out -3s infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  .tw{animation:tw 4.5s ease-in-out infinite}.tw.b{animation-delay:-2.25s}
+  @keyframes tw{0%,100%{opacity:.1}50%{opacity:1}}
+  .sp{opacity:0;animation:rise 9s linear infinite}
+  @keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-330px);opacity:0}}
+  .s1{animation-delay:-1s}.s2{animation-delay:-2.5s;animation-duration:11s}.s3{animation-delay:-4s;animation-duration:8s}.s4{animation-delay:-5.5s;animation-duration:12s}
+  .s5{animation-delay:-7s}.s6{animation-delay:-8.5s;animation-duration:10s}.s7{animation-delay:-3.2s;animation-duration:13s}.s8{animation-delay:-6.2s;animation-duration:9.5s}
+  /* converter loop: 12s */
+  .A{animation:aA 12s ease-in-out infinite}
+  .B{opacity:0;animation:aB 12s ease-in-out infinite}
+  .Cv{opacity:0;animation:aCv 12s ease-in-out infinite}
+  .enc{opacity:0;animation:aEnc 12s linear infinite}
+  .done{opacity:0;animation:aDone 12s ease-in-out infinite}
+  .bar{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);animation:aBar 12s linear infinite}
+  .press{transform-box:fill-box;transform-origin:center;animation:aPress 12s ease-in-out infinite}
+  .drag{animation:aDrag 12s ease-in-out infinite}
+  .wave rect{transform-box:fill-box;transform-origin:center;animation:wv 1s ease-in-out infinite}
+  @keyframes aA{0%,2%{opacity:0}6%,20%{opacity:1}24%,100%{opacity:0}}
+  @keyframes aB{0%,22%{opacity:0}26%,94%{opacity:1}98%,100%{opacity:0}}
+  @keyframes aCv{0%,24%{opacity:0}26%,31%{opacity:1}34%,100%{opacity:0}}
+  @keyframes aEnc{0%,31%{opacity:0}33%,57%{opacity:1}59%,100%{opacity:0}}
+  @keyframes aDone{0%,59%{opacity:0}62%,93%{opacity:1}97%,100%{opacity:0}}
+  @keyframes aBar{0%,32%{transform:scaleX(0)}58%,100%{transform:scaleX(1)}}
+  @keyframes aPress{0%,29%,33%,100%{transform:scale(1)}31%{transform:scale(.93)}}
+  @keyframes aDrag{0%{transform:translate(120px,-90px) rotate(-6deg);opacity:0}4%{opacity:1}12%,16%{transform:translate(0,0) rotate(0);opacity:1}20%,100%{opacity:0}}
+  @keyframes wv{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+  .wave rect:nth-child(2n){animation-delay:-.3s}.wave rect:nth-child(3n){animation-delay:-.6s}.wave rect:nth-child(5n){animation-delay:-.15s}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}.B,.Cv,.enc{opacity:0}.done{opacity:1}.bar{transform:none}.A{opacity:0}.B{opacity:1}}
+</style>
+
+<rect width="960" height="640" rx="32" fill="#f4f4f6"/>
+
+<!-- nav -->
+<g transform="translate(36 22) scale(.85)"><use href="#star" fill="#272240"/></g>
+<text x="62" y="40" font-size="14" font-weight="600">Wav to mp3</text>
+<text x="924" y="40" font-size="12.5" text-anchor="end" class="m">Files stay on your device</text>
+
+<!-- hero -->
+<rect x="24" y="68" width="912" height="548" rx="28" fill="url(#hero)"/>
+<g clip-path="url(#clipHero)">
+  <!-- sparks -->
+  <g>
+    <circle class="sp s1" cx="110" cy="560" r="4" fill="url(#spark)"/>
+    <circle class="sp s2" cx="230" cy="580" r="3" fill="url(#spark)"/>
+    <circle class="sp s3" cx="370" cy="570" r="5" fill="url(#spark)"/>
+    <circle class="sp s4" cx="500" cy="590" r="3.5" fill="url(#spark)"/>
+    <circle class="sp s5" cx="620" cy="575" r="4.5" fill="url(#spark)"/>
+    <circle class="sp s6" cx="740" cy="585" r="3" fill="url(#spark)"/>
+    <circle class="sp s7" cx="840" cy="565" r="5" fill="url(#spark)"/>
+    <circle class="sp s8" cx="930" cy="580" r="3.5" fill="url(#spark)"/>
+  </g>
+  <!-- coins -->
+  <g class="c0"><g transform="rotate(-8 180 470)"><ellipse cx="180" cy="470" rx="62" ry="74" fill="url(#coin)"/><ellipse cx="180" cy="470" rx="46" ry="56" fill="none" stroke="#fff" stroke-opacity=".35"/></g></g>
+  <g class="c1"><g transform="rotate(12 790 450)"><ellipse cx="790" cy="450" rx="78" ry="92" fill="url(#coin)"/><ellipse cx="790" cy="450" rx="58" ry="70" fill="none" stroke="#fff" stroke-opacity=".35"/></g></g>
+  <!-- hills -->
+  <path d="M24 520 C150 470 260 485 360 505 C470 525 560 460 680 490 C800 520 880 470 936 500 L936 616 L24 616Z" fill="#4a3d8f"/>
+  <path class="tw" d="M24 520 C150 470 260 485 360 505 C470 525 560 460 680 490 C800 520 880 470 936 500 L936 616 L24 616Z" fill="url(#dots)"/>
+  <path class="tw b" d="M24 520 C150 470 260 485 360 505 C470 525 560 460 680 490 C800 520 880 470 936 500 L936 616 L24 616Z" fill="url(#dots2)"/>
+  <path d="M24 570 C180 535 320 560 480 548 C640 536 800 570 936 548 L936 616 L24 616Z" fill="#2c2362"/>
+</g>
+
+<!-- star + title -->
+<circle class="pulse" cx="480" cy="118" r="34" fill="url(#glow)"/>
+<g transform="translate(480 118)"><g class="spin"><g transform="translate(-13 -13) scale(1.08)"><use href="#star" fill="#272240"/></g></g></g>
+<text x="480" y="200" font-size="52" font-weight="500" text-anchor="middle" letter-spacing="-1.5">Where WAV becomes MP3</text>
+<text x="480" y="236" font-size="15" text-anchor="middle" opacity=".8">Drop in a WAV file, pick a bitrate and download a smaller MP3.</text>
+<text x="480" y="258" font-size="15" text-anchor="middle" opacity=".8">Nothing is uploaded anywhere.</text>
+
+<!-- converter card -->
+<g filter="url(#shadow)"><rect x="190" y="290" width="580" height="270" rx="22" fill="#ffffff"/></g>
+
+<!-- state A: dropzone -->
+<g class="A">
+  <rect x="210" y="310" width="540" height="230" rx="16" fill="#f4f4f6" stroke="#b9b3ee" stroke-width="1.5" stroke-dasharray="7 6"/>
+  <text x="480" y="402" font-size="19" font-weight="500" text-anchor="middle">Drop a WAV file here</text>
+  <text x="480" y="428" font-size="13" text-anchor="middle" class="m">or click to choose one</text>
+  <rect x="418" y="452" width="124" height="36" rx="18" fill="#272240"/>
+  <text x="480" y="475" font-size="12.5" font-weight="500" text-anchor="middle" style="fill:#f4f4f6">Choose file</text>
+  <g class="drag"><rect x="440" y="330" width="80" height="26" rx="8" fill="#d9d6f5" stroke="#272240" stroke-width="1"/><text x="480" y="348" font-size="11" font-weight="600" text-anchor="middle">.wav</text></g>
+</g>
+
+<!-- state B: file loaded -->
+<g class="B">
+  <rect x="210" y="310" width="540" height="58" rx="14" fill="#f4f4f6"/>
+  <rect x="224" y="323" width="34" height="34" rx="10" fill="#d9d6f5"/>
+  <path d="M233 342v2M238 337v12M243 332v22M248 338v10M253 341v4" stroke="#272240" stroke-width="2" stroke-linecap="round" fill="none" transform="translate(-2 0)"/>
+  <text x="272" y="337" font-size="14" font-weight="500">field-recording.wav</text>
+  <text x="272" y="355" font-size="12.5" class="m">48.2 MB</text>
+  <text x="730" y="346" font-size="20" text-anchor="end" class="m">×</text>
+  <text x="210" y="402" font-size="12.5" class="m">Bitrate</text>
+  <g font-size="12.5" text-anchor="middle">
+    <rect x="482" y="386" width="64" height="28" rx="14" fill="none" stroke="#e4e2ee"/><text x="514" y="404">128 kbps</text>
+    <rect x="552" y="386" width="64" height="28" rx="14" fill="#272240"/><text x="584" y="404" style="fill:#f4f4f6">192 kbps</text>
+    <rect x="622" y="386" width="64" height="28" rx="14" fill="none" stroke="#e4e2ee"/><text x="654" y="404">256 kbps</text>
+    <rect x="692" y="386" width="58" height="28" rx="14" fill="none" stroke="#e4e2ee"/><text x="721" y="404">320</text>
+  </g>
+  <!-- progress -->
+  <rect x="210" y="432" width="540" height="6" rx="3" fill="#d9d6f5"/>
+  <rect class="bar" x="210" y="432" width="540" height="6" rx="3" fill="#272240"/>
+  <text class="enc" x="210" y="462" font-size="13" style="fill:#6b6785">Encoding…</text>
+  <text class="done" x="210" y="462" font-size="13" style="fill:#6b6785">Done. 3:42 long, 48.2 MB → 8.5 MB (82% smaller).</text>
+  <!-- convert button -->
+  <g class="Cv"><g class="press"><rect x="210" y="482" width="150" height="40" rx="20" fill="#272240"/><text x="285" y="507" font-size="13" font-weight="500" text-anchor="middle" style="fill:#f4f4f6">Convert to MP3</text></g></g>
+  <!-- result -->
+  <g class="done">
+    <rect x="210" y="480" width="330" height="40" rx="20" fill="#f4f4f6"/>
+    <circle cx="232" cy="500" r="12" fill="#272240"/><path d="M229 494l9 6-9 6z" fill="#f4f4f6"/>
+    <g class="wave" fill="#8f86dc"><rect x="256" y="494" width="3" height="12" rx="1.5"/><rect x="264" y="490" width="3" height="20" rx="1.5"/><rect x="272" y="496" width="3" height="8" rx="1.5"/><rect x="280" y="488" width="3" height="24" rx="1.5"/><rect x="288" y="493" width="3" height="14" rx="1.5"/><rect x="296" y="490" width="3" height="20" rx="1.5"/><rect x="304" y="495" width="3" height="10" rx="1.5"/><rect x="312" y="489" width="3" height="22" rx="1.5"/><rect x="320" y="494" width="3" height="12" rx="1.5"/><rect x="328" y="491" width="3" height="18" rx="1.5"/><rect x="336" y="496" width="3" height="8" rx="1.5"/><rect x="344" y="490" width="3" height="20" rx="1.5"/><rect x="352" y="494" width="3" height="12" rx="1.5"/><rect x="360" y="488" width="3" height="24" rx="1.5"/><rect x="368" y="493" width="3" height="14" rx="1.5"/><rect x="376" y="496" width="3" height="8" rx="1.5"/><rect x="384" y="491" width="3" height="18" rx="1.5"/><rect x="392" y="494" width="3" height="12" rx="1.5"/></g>
+    <text x="520" y="505" font-size="11.5" text-anchor="end" class="m" style="fill:#6b6785">3:42</text>
+    <rect x="556" y="480" width="132" height="40" rx="20" fill="#272240"/><text x="622" y="505" font-size="13" font-weight="500" text-anchor="middle" style="fill:#f4f4f6">Download MP3</text>
+    <rect x="696" y="480" width="54" height="40" rx="20" fill="none" stroke="#e4e2ee"/><text x="723" y="505" font-size="13" text-anchor="middle">New</text>
+  </g>
+</g>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTozNjY3MmJlNy00ODdlLTRkMTEtYWJkOC0xMmNlNzJkODllNDEAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaNIM3RJbl6ZrU5Ajn6amkWYAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpkMTY0YzU4YS1jOTFiLTQzYjMtODM4MC1mY2Q0MjI4NTYzZmZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo745oQHyfHygtRwl7OuSNlQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggi4P918NmRcSquyPWhheLr1nHQUQff1ntOWLx+G812mqkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaErvXmLWmf397cH42tM3xHYAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIIL+FB70YtWq7idlmhAb+KCUWlWkoWPLsINoUgwUnIXBZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GS7YZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjM2NjcyYmU3LTQ4N2UtNGQxMS1hYmQ4LTEyY2U3MmQ4OWU0MS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjQwNzA4Mjk3LTVkN2ItNDQ0ZC05NTBmLTI1YTI0Zjc4NWQ0Y3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCLg/3Xw2ZFxKq7I9aGF4uvWcdBRB9/We05YvH4bzXaaqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg2d7N74nqiddM9TDpe7BgonIGZ2+71VDAWPVCDeL2S22iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgghzHUxz5NHk5qTpjvLSnay2pjEPXHIk5cqQtTIGQFjsN0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQNcRxqP72sPC2jx/9xWbiahP2ore3+XKrQjr39ZoG7w19CjIQp/kgyJhJDn5uwgImM0YAxUrVTt71z65lyHq6JQ=</c2pa:manifest></metadata></svg>
