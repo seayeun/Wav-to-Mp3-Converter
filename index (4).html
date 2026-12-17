@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wav to mp3</title>
+<meta name="claude:search" content="A one-page converter that turns WAV audio files into MP3. Drop a file, pick a bitrate, convert in the browser and download the MP3. Soft lavender, minimal landing-page look. Also called audio converter, wav2mp3.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: floating rounded lavender hero card on a pale page, one working converter card below it, quiet info cards at the bottom. */
+:root{
+  --bg:#f4f4f6;
+  --surface:#ffffff;
+  --ink:#272240;
+  --muted:#6b6785;
+  --lav:#d9d6f5;
+  --lav-2:#b9b3ee;
+  --navy:#272240;
+  --on-navy:#f4f4f6;
+  --line:#e4e2ee;
+  --ok:#2f7d5b;
+  --err:#b3402f;
+  --font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --hero-a:#eceaff; --hero-b:#c9c3f3;
+  --hill-a:#4a3d8f; --hill-b:#2c2362;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#14111f; --surface:#1d1930; --ink:#f0eefb; --muted:#a29fbd; --lav:#2c2750; --lav-2:#6b62c4;
+  --navy:#e9e6ff; --on-navy:#1b1730; --line:#2b2645; --ok:#6fd0a3; --err:#ff8f7d;
+  --hero-a:#2a2550; --hero-b:#473f8f; --hill-a:#2c2362; --hill-b:#171231; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 40px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--lav-2);outline-offset:3px}
+
+nav{display:flex;align-items:center;justify-content:space-between;padding:6px 8px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.brand svg{width:20px;height:20px;color:var(--ink)}
+.pill{background:var(--navy);color:var(--on-navy);border:0;border-radius:999px;padding:9px 18px;font-size:12.5px;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.pill[disabled]{opacity:.4;cursor:not-allowed}
+.pill.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+
+.hero{position:relative;overflow:hidden;border-radius:24px;background:linear-gradient(180deg,var(--hero-a),var(--hero-b));
+  padding:56px 20px 0;text-align:center;min-height:420px;display:flex;flex-direction:column;align-items:center}
+.hero svg.mark{width:22px;height:22px;color:var(--ink)}
+h1{font-weight:500;font-size:clamp(34px,6vw,54px);letter-spacing:-.03em;line-height:1.08;margin:14px 0 14px;text-wrap:balance}
+.hero p{max-width:420px;margin:0 0 22px;color:var(--ink);opacity:.8;font-size:14px;text-wrap:balance}
+.scene{position:absolute;left:0;right:0;bottom:0;height:46%;pointer-events:none}
+.scene svg{width:100%;height:100%;display:block}
+
+.convert{margin-top:6px;margin-bottom:48px;position:relative;z-index:2;width:min(560px,100%);background:var(--surface);border-radius:22px;padding:18px;
+  box-shadow:0 24px 60px -28px rgba(39,34,64,.45);text-align:left}
+.drop{border:1.5px dashed var(--lav-2);border-radius:16px;padding:34px 16px;text-align:center;background:var(--bg);transition:background .15s,border-color .15s;cursor:pointer}
+.drop.over{background:var(--lav);border-color:var(--ink)}
+.drop strong{display:block;font-weight:500;font-size:17px;margin-bottom:4px}
+.drop span{display:block;color:var(--muted);font-size:13px}
+.drop .pill{display:flex;width:max-content;margin-left:auto;margin-right:auto}
+.file{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--bg)}
+.file .ico{width:36px;height:36px;border-radius:10px;background:var(--lav);display:grid;place-items:center;flex:none}
+.file .ico svg{width:18px;height:18px}
+.file .meta{min-width:0;flex:1}
+.file .name{font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file .sub{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.x{border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;padding:6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px}
+.label{font-size:12.5px;color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 13px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--navy);color:var(--on-navy);border-color:var(--navy)}
+.bar{height:6px;border-radius:99px;background:var(--lav);overflow:hidden;margin-top:16px}
+.bar i{display:block;height:100%;width:0;background:var(--navy);transition:width .1s}
+.status{font-size:13px;color:var(--muted);margin-top:8px;min-height:20px;font-variant-numeric:tabular-nums}
+.status.err{color:var(--err)}
+.result{margin-top:16px;display:flex;flex-direction:column;gap:12px}
+.result audio{width:100%;height:36px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions .pill{padding:11px 20px;font-size:13px}
+.note{font-size:12.5px;color:var(--muted)}
+
+.cards{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px;margin-top:10px}
+.card{border-radius:20px;padding:20px;min-height:180px;display:flex;flex-direction:column;justify-content:space-between;gap:30px}
+.card h3{margin:0;font-weight:400;font-size:19px;line-height:1.25;letter-spacing:-.01em}
+.card p{margin:0;font-size:13px;opacity:.85;max-width:30ch}
+.card.l{background:linear-gradient(135deg,var(--hero-a),var(--hero-b));color:var(--ink)}
+.card.d{background:var(--navy);color:var(--on-navy)}
+footer{font-size:12.5px;color:var(--muted);text-align:center;padding-top:6px}
+@media (max-width:760px){.cards{grid-template-columns:1fr}.card{min-height:0}.hero{padding-top:44px}}
+/* mode switch + mp4 palette (neon green and white) */
+.mode{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.04em}
+.mode label{cursor:pointer;opacity:.55;transition:opacity .2s}
+.mode label.on{opacity:1}
+.switch.wide{width:60px}
+.switch.wide[aria-checked="true"] .knob{transform:translateX(30px)}
+.switch.wide{background:var(--lav)}
+.switch .film{opacity:0;transform:rotate(-40deg) scale(.6)}
+.switch[aria-checked="true"] .wavi{opacity:0;transform:rotate(40deg) scale(.6)}
+.switch[aria-checked="true"] .film{opacity:1;transform:none}
+:root[data-mode="mp4"]{--bg:#f6fbf7;--surface:#ffffff;--ink:#0c1f14;--muted:#4d6b58;--lav:#d8ffe5;--lav-2:#2bf06b;--navy:#39ff6a;--on-navy:#04140a;--line:#d6eedd;--hero-a:#f4fff8;--hero-b:#b4ffcd;--hill-a:#0e6b34;--hill-b:#06371b;--ok:#0e8a41}
+:root[data-mode="mp4"][data-theme="dark"]{--bg:#06120b;--surface:#0d1f14;--ink:#eafff0;--muted:#8db79a;--lav:#123320;--lav-2:#39ff6a;--navy:#39ff6a;--on-navy:#04140a;--line:#1a3a27;--hero-a:#0b2916;--hero-b:#115429;--hill-a:#0d4a26;--hill-b:#04200f}
+:root[data-mode="mp4"] .pill:not(.ghost),:root[data-mode="mp4"] .chip[aria-pressed="true"]{box-shadow:0 0 16px rgba(57,255,106,.55)}
+:root[data-mode="mp4"] h1{text-shadow:0 0 22px rgba(57,255,106,.45)}
+:root[data-mode="mp4"] .coin,:root[data-mode="mp4"] .tw{filter:hue-rotate(-105deg) saturate(1.5)}
+:root[data-mode="mp4"] .card.d{background:#0c1f14;color:#39ff6a;box-shadow:0 0 22px rgba(57,255,106,.25)}
+:root[data-mode="mp4"][data-theme="dark"] .card.d{background:#0f2a1a}
+:root[data-mode="mp4"] .bar i,:root[data-mode="mp4"] .bar{box-shadow:0 0 10px rgba(57,255,106,.5)}
+@media (max-width:700px){.nav-r .note{display:none}.nav-r{gap:10px}}
+/* theme switch */
+.nav-r{display:flex;align-items:center;gap:14px}
+.switch{position:relative;width:56px;height:30px;border-radius:999px;border:1px solid var(--line);background:var(--lav);padding:0;cursor:pointer;transition:background .25s}
+.switch .knob{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--surface);color:var(--ink);display:grid;place-items:center;box-shadow:0 2px 6px rgba(39,34,64,.3);transition:transform .28s cubic-bezier(.3,.7,.2,1)}
+.switch[aria-checked="true"] .knob{transform:translateX(26px)}
+.switch svg{width:14px;height:14px;grid-area:1/1;transition:opacity .2s,transform .3s}
+.switch .moon{opacity:0;transform:rotate(-40deg) scale(.6)}
+.switch[aria-checked="true"] .sun{opacity:0;transform:rotate(40deg) scale(.6)}
+.switch[aria-checked="true"] .moon{opacity:1;transform:none}
+body,.convert,.drop,.card,.file{transition:background-color .3s,color .3s,border-color .3s}
+/* motion */
+.hero svg.mark{filter:drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 14px var(--lav-2));animation:glow 3.2s ease-in-out infinite,spin 24s linear infinite}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 3px rgba(255,255,255,.6)) drop-shadow(0 0 8px var(--lav-2));opacity:.85}50%{filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 22px var(--lav-2)) drop-shadow(0 0 40px var(--lav-2));opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.brand svg{animation:glow 3.2s ease-in-out infinite}
+.tw{animation:tw 4.5s ease-in-out infinite}
+.tw.b{animation-delay:-2.25s}
+@keyframes tw{0%,100%{opacity:.1}50%{opacity:1}}
+.coin{animation:bob 7s ease-in-out infinite}
+.coin.c1{animation-duration:9s;animation-delay:-3s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.sparks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sparks i{position:absolute;bottom:-10px;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--lav-2) 60%,transparent 70%);opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:.9}100%{transform:translate(var(--dx),-420px) scale(1);opacity:0}}
+.convert{animation:enter .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes enter{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.sparks{display:none}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1c1 5 3 7 5 8 2 1 5 1 7 3-2 2-5 2-7 3-2 1-4 3-5 8-1-5-3-7-5-8-2-1-5-1-7-3 2-2 5-2 7-3 2-1 4-3 5-8z"/></svg>
+      <span id="brandName">Wav to mp3</span>
+    </div>
+    <div class="nav-r">
+      <span class="note">Files stay on your device</span>
+      <div class="mode">
+        <label id="lw" for="modeSw" class="on">WAV</label>
+        <button class="switch wide" id="modeSw" type="button" role="switch" aria-checked="false" aria-label="Convert MP4 to MP3">
+          <span class="knob">
+            <svg class="wavi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>
+            <svg class="film" viewBox="0 0 24 24" fill="currentColor"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm6 3.5v7l6-3.5z"/></svg>
+          </span>
+        </button>
+        <label id="lm" for="modeSw">MP4</label>
+      </div>
+      <button class="switch" id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark mode">
+        <span class="knob">
+          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+        </span>
+      </button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <svg class="mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1c1 5 3 7 5 8 2 1 5 1 7 3-2 2-5 2-7 3-2 1-4 3-5 8-1-5-3-7-5-8-2-1-5-1-7-3 2-2 5-2 7-3 2-1 4-3 5-8z"/></svg>
+    <h1 id="heroH">Where WAV becomes MP3</h1>
+    <p id="heroP">Drop in a WAV file, pick a bitrate and download a smaller MP3. Nothing is uploaded anywhere.</p>
+    <div class="sparks" id="sparks" aria-hidden="true"></div>
+    <div class="scene" aria-hidden="true">
+      <svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="coin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8e5ff"/><stop offset="1" stop-color="#8f86dc"/></linearGradient>
+          <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#cfc9ff" opacity=".75"/><circle cx="6.5" cy="6" r="1.2" fill="#9d92ee" opacity=".7"/></pattern>
+        </defs>
+        <ellipse cx="260" cy="150" rx="70" ry="82" fill="url(#coin)" transform="rotate(-8 260 150)"/>
+        <ellipse cx="260" cy="150" rx="52" ry="62" fill="none" stroke="#fff" stroke-opacity=".35" transform="rotate(-8 260 150)"/>
+        <ellipse cx="760" cy="120" rx="86" ry="100" fill="url(#coin)" transform="rotate(12 760 120)"/>
+        <ellipse cx="760" cy="120" rx="64" ry="76" fill="none" stroke="#fff" stroke-opacity=".35" transform="rotate(12 760 120)"/>
+        <path d="M0 210 C120 150 220 170 320 190 C430 210 520 140 640 170 C760 200 860 150 1000 190 L1000 300 L0 300Z" fill="var(--hill-a)"/>
+        <path d="M0 210 C120 150 220 170 320 190 C430 210 520 140 640 170 C760 200 860 150 1000 190 L1000 300 L0 300Z" fill="url(#dots)"/>
+        <path d="M0 250 C160 210 300 240 460 225 C620 210 780 250 1000 225 L1000 300 L0 300Z" fill="var(--hill-b)"/>
+      </svg>
+    </div>
+
+    <div class="convert" id="card">
+      <input id="file" type="file" accept=".wav,audio/wav,audio/x-wav,audio/wave" style="display:none">
+      <div class="drop" id="drop" role="button" tabindex="0">
+        <strong id="dropT">Drop a WAV file here</strong>
+        <span>or click to choose one</span>
+        <button type="button" class="pill" id="choose" style="margin-top:16px">Choose file</button>
+      </div>
+      <div id="picked" hidden>
+        <div class="file">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></div>
+          <div class="meta"><div class="name" id="fname"></div><div class="sub" id="fsub"></div></div>
+          <button class="x" id="clear" aria-label="Remove file">&times;</button>
+        </div>
+        <div class="row">
+          <span class="label">Bitrate</span>
+          <div class="chips" id="chips">
+            <button class="chip" data-k="128" aria-pressed="false">128 kbps</button>
+            <button class="chip" data-k="192" aria-pressed="true">192 kbps</button>
+            <button class="chip" data-k="256" aria-pressed="false">256 kbps</button>
+            <button class="chip" data-k="320" aria-pressed="false">320 kbps</button>
+          </div>
+        </div>
+        <div class="bar" id="bar" hidden><i id="fill"></i></div>
+        <div class="status" id="status" role="status"></div>
+        <div class="actions"><button class="pill" id="go">Convert to MP3</button></div>
+        <div class="result" id="result" hidden>
+          <audio id="player" controls></audio>
+          <div class="actions">
+            <button class="pill" id="dl">Download MP3</button>
+            <button class="pill ghost" id="again">Convert another</button>
+          </div>
+          <div class="note" id="dlnote" hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cards" style="margin-top:0">
+    <div class="card l"><h3>Private by design</h3><p>Conversion runs in your browser. Your audio is never sent to a server.</p></div>
+    <div class="card d"><h3>Pick your quality</h3><p>From 128 kbps for voice to 320 kbps for music.</p></div>
+    <div class="card d"><h3>Mono or stereo</h3><p>Channels and sample rate are kept from your original file.</p></div>
+  </section>
+  <footer id="foot">Accepts PCM WAV (8, 16, 24 and 32 bit) and 32 bit float WAV.</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var drop=$('drop'),input=$('file'),picked=$('picked'),statusEl=$('status'),bar=$('bar'),fill=$('fill');
+  var go=$('go'),result=$('result'),player=$('player'),dl=$('dl'),dlnote=$('dlnote');
+  var mode='wav',file=null,kbps=192,outBlob=null,outName='',playerUrl=null,downloads=null,busy=false;
+
+  (function(){
+    var root=document.documentElement,sw=document.getElementById('theme'),KEY='w2m-theme';
+    var t='light';try{t=localStorage.getItem(KEY)==='dark'?'dark':'light'}catch(e){}
+    function apply(v,save){root.setAttribute('data-theme',v);sw.setAttribute('aria-checked',v==='dark'?'true':'false');
+      if(save){try{localStorage.setItem(KEY,v)}catch(e){}}}
+    apply(t,false);
+    sw.addEventListener('click',function(){apply(root.getAttribute('data-theme')==='dark'?'light':'dark',true)});
+  })();
+
+  (function(){
+    var root=document.documentElement,sw=$('modeSw'),KEY='w2m-mode';
+    var T={wav:{brand:'Wav to mp3',h:'Where WAV becomes MP3',p:'Drop in a WAV file, pick a bitrate and download a smaller MP3. Nothing is uploaded anywhere.',d:'Drop a WAV file here',f:'Accepts PCM WAV (8, 16, 24 and 32 bit) and 32 bit float WAV.',acc:'.wav,audio/wav,audio/x-wav,audio/wave'},
+           mp4:{brand:'Mp4 to mp3',h:'Where MP4 becomes MP3',p:'Drop in an MP4 video, pick a bitrate and download its audio as an MP3. Nothing is uploaded anywhere.',d:'Drop an MP4 video here',f:'Extracts the audio track from MP4 and M4V files. Supported codecs depend on your browser.',acc:'.mp4,.m4v,video/mp4'}};
+    function apply(m,user){
+      if(user&&busy)return;
+      mode=m;root.setAttribute('data-mode',m);sw.setAttribute('aria-checked',m==='mp4'?'true':'false');
+      $('lw').className=m==='wav'?'on':'';$('lm').className=m==='mp4'?'on':'';
+      var t=T[m];$('brandName').textContent=t.brand;$('heroH').textContent=t.h;$('heroP').textContent=t.p;$('dropT').textContent=t.d;$('foot').textContent=t.f;input.accept=t.acc;
+      document.title=t.brand;
+      if(user){reset();try{localStorage.setItem(KEY,m)}catch(e){}}
+    }
+    var m0='wav';try{m0=localStorage.getItem(KEY)==='mp4'?'mp4':'wav'}catch(e){}
+    apply(m0,false);
+    sw.addEventListener('click',function(){apply(mode==='mp4'?'wav':'mp4',true)});
+  })();
+
+  if(window.claude&&claude.use){claude.use('downloads').then(function(d){downloads=d;}).catch(function(){})}
+
+  function fmt(n){return n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(2)+' MB'}
+  function dur(s){var m=Math.floor(s/60),r=Math.round(s%60);return m+':'+(r<10?'0':'')+r}
+  function say(t,err){statusEl.textContent=t;statusEl.className='status'+(err?' err':'')}
+
+  function setFile(f){
+    resetResult();
+    if(!f)return;
+    var ok=mode==='mp4'?(/\.(mp4|m4v)$/i.test(f.name)||/mp4/i.test(f.type)):(/\.wav$/i.test(f.name)||/wav/i.test(f.type));
+    if(!ok){picked.hidden=true;drop.hidden=false;say('');alert_inline(mode==='mp4'?'Choose an .mp4 file.':'Choose a .wav file.');return}
+    file=f;$('fname').textContent=f.name;$('fsub').textContent=fmt(f.size);
+    drop.hidden=true;picked.hidden=false;say('');bar.hidden=true;go.hidden=false;go.disabled=false;
+  }
+  function alert_inline(t){drop.querySelector('span').textContent=t}
+  function reset(){file=null;input.value='';picked.hidden=true;drop.hidden=false;drop.querySelector('span').textContent='or click to choose one';resetResult();say('')}
+  function resetResult(){
+    result.hidden=true;outBlob=null;bar.hidden=true;fill.style.width='0';dlnote.hidden=true;
+    if(playerUrl){URL.revokeObjectURL(playerUrl);playerUrl=null;player.removeAttribute('src')}
+    go.hidden=false;
+  }
+
+  input.addEventListener('change',function(){setFile(input.files[0])});
+  ['dragenter','dragover'].forEach(function(e){drop.addEventListener(e,function(ev){ev.preventDefault();drop.classList.add('over')})});
+  ['dragleave','drop'].forEach(function(e){drop.addEventListener(e,function(ev){ev.preventDefault();drop.classList.remove('over')})});
+  drop.addEventListener('drop',function(ev){var f=ev.dataTransfer.files[0];if(f)setFile(f)});
+  function openPicker(){input.value='';input.click()}
+  drop.addEventListener('click',function(ev){if(ev.target.closest('#choose'))return;openPicker()});
+  $('choose').addEventListener('click',function(ev){ev.stopPropagation();openPicker()});
+  drop.addEventListener('keydown',function(ev){if((ev.key==='Enter'||ev.key===' ')&&ev.target===drop){ev.preventDefault();openPicker()}});
+  $('clear').addEventListener('click',function(){if(!busy)reset()});
+  $('again').addEventListener('click',reset);
+  $('chips').addEventListener('click',function(ev){
+    var b=ev.target.closest('.chip');if(!b||busy)return;
+    kbps=+b.dataset.k;
+    document.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed',c===b?'true':'false')});
+    if(outBlob)resetResult();
+  });
+
+  async function decodeMedia(buf){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)throw new Error('This browser cannot decode audio from video files.');
+    var ctx=new AC(),ab;
+    try{ab=await ctx.decodeAudioData(buf.slice(0))}
+    catch(e){throw new Error('Could not read audio from this MP4. It may have no audio track, or use a codec this browser cannot decode.')}
+    finally{try{ctx.close()}catch(e){}}
+    var chans=[];for(var c=0;c<ab.numberOfChannels;c++)chans.push(ab.getChannelData(c));
+    return {rate:ab.sampleRate,chans:chans,frames:ab.length};
+  }
+
+  /* ---- WAV parsing ---- */
+  function parseWav(buf){
+    var v=new DataView(buf);
+    if(buf.byteLength<44||v.getUint32(0)!==0x52494646||v.getUint32(8)!==0x57415645)throw new Error('This does not look like a WAV file.');
+    var pos=12,fmtInfo=null,dataOff=-1,dataLen=0;
+    while(pos+8<=buf.byteLength){
+      var id=v.getUint32(pos),size=v.getUint32(pos+4,true),body=pos+8;
+      if(id===0x666d7420){
+        var tag=v.getUint16(body,true);
+        fmtInfo={tag:tag,ch:v.getUint16(body+2,true),rate:v.getUint32(body+4,true),bits:v.getUint16(body+14,true)};
+        if(tag===0xFFFE&&size>=26)fmtInfo.tag=v.getUint16(body+24,true);
+      }else if(id===0x64617461){dataOff=body;dataLen=Math.min(size,buf.byteLength-body);break}
+      pos=body+size+(size&1);
+    }
+    if(!fmtInfo||dataOff<0)throw new Error('The WAV header is incomplete.');
+    var t=fmtInfo.tag,b=fmtInfo.bits;
+    if(!((t===1&&(b===8||b===16||b===24||b===32))||(t===3&&b===32)))throw new Error('This WAV uses an unsupported encoding ('+(t===1?b+'-bit PCM':'format '+t)+').');
+    var bps=b/8,ch=fmtInfo.ch,frames=Math.floor(dataLen/(bps*ch));
+    var chans=[];for(var c=0;c<ch;c++)chans.push(new Float32Array(frames));
+    for(var i=0;i<frames;i++){
+      for(var c2=0;c2<ch;c2++){
+        var o=dataOff+(i*ch+c2)*bps,s;
+        if(t===3)s=v.getFloat32(o,true);
+        else if(b===8)s=(v.getUint8(o)-128)/128;
+        else if(b===16)s=v.getInt16(o,true)/32768;
+        else if(b===24)s=((v.getUint8(o+2)<<24|v.getUint8(o+1)<<16|v.getUint8(o)<<8)>>8)/8388608;
+        else s=v.getInt32(o,true)/2147483648;
+        chans[c2][i]=s;
+      }
+    }
+    return {rate:fmtInfo.rate,chans:chans,frames:frames};
+  }
+
+  var SUPPORTED=[8000,11025,12000,16000,22050,24000,32000,44100,48000];
+  function resample(a,from,to){
+    var n=Math.floor(a.length*to/from),out=new Float32Array(n),r=from/to;
+    for(var i=0;i<n;i++){var p=i*r,i0=Math.floor(p),f=p-i0,x0=a[i0]||0,x1=a[i0+1]!==undefined?a[i0+1]:x0;out[i]=x0+(x1-x0)*f}
+    return out;
+  }
+  function toInt16(a){
+    var o=new Int16Array(a.length);
+    for(var i=0;i<a.length;i++){var s=Math.max(-1,Math.min(1,a[i]));o[i]=s<0?s*32768:s*32767}
+    return o;
+  }
+
+  var tick=function(){return new Promise(function(r){setTimeout(r,0)})};
+
+  async function convert(){
+    busy=true;go.disabled=true;bar.hidden=false;fill.style.width='0';
+    try{
+      if(typeof lamejs==='undefined')throw new Error('The MP3 encoder could not load. Check your connection and reload.');
+      say('Reading file…');await tick();
+      var raw=await file.arrayBuffer();
+      var wav=mode==='mp4'?await decodeMedia(raw):parseWav(raw);
+      if(!wav.frames)throw new Error('The file has no audio in it.');
+      var chans=wav.chans,rate=wav.rate;
+      if(chans.length>2){ // fold extra channels into stereo
+        var L=new Float32Array(wav.frames),R=new Float32Array(wav.frames);
+        for(var c=0;c<chans.length;c++){var t=c%2?R:L;for(var i=0;i<wav.frames;i++)t[i]+=chans[c][i]}
+        var k=Math.ceil(chans.length/2);
+        for(var j=0;j<wav.frames;j++){L[j]/=k;R[j]/=k}
+        chans=[L,R];
+      }
+      var target=SUPPORTED.indexOf(rate)>=0?rate:(rate>48000?48000:44100);
+      if(target!==rate){say('Resampling…');await tick();chans=chans.map(function(a){return resample(a,rate,target)});rate=target}
+      var left=toInt16(chans[0]),right=chans[1]?toInt16(chans[1]):null;
+      var enc=new lamejs.Mp3Encoder(right?2:1,rate,kbps),parts=[],B=1152*10,total=left.length;
+      for(var p=0;p<total;p+=B){
+        var l=left.subarray(p,p+B),buf=right?enc.encodeBuffer(l,right.subarray(p,p+B)):enc.encodeBuffer(l);
+        if(buf.length)parts.push(new Int8Array(buf));
+        if(((p/B)&7)===0){fill.style.width=Math.round(p/total*100)+'%';say('Encoding '+Math.round(p/total*100)+'%');await tick()}
+      }
+      var end=enc.flush();if(end.length)parts.push(new Int8Array(end));
+      fill.style.width='100%';
+      outBlob=new Blob(parts,{type:'audio/mpeg'});
+      outName=file.name.replace(/\.[^.]+$/,'')+'.mp3';
+      playerUrl=URL.createObjectURL(outBlob);player.src=playerUrl;
+      var secs=total/rate;
+      say(mode==='wav'&&outBlob.size<file.size?'Done. '+dur(secs)+' long, '+fmt(file.size)+' → '+fmt(outBlob.size)+' ('+Math.round((1-outBlob.size/file.size)*100)+'% smaller).':'Done. '+dur(secs)+' long, MP3 size '+fmt(outBlob.size)+'.');
+      result.hidden=false;go.hidden=true;
+      
+    }catch(e){
+      say(e&&e.message?e.message:'Conversion failed.',true);bar.hidden=true;go.disabled=false;
+    }
+    busy=false;
+  }
+  (function(){
+    var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+    var es=document.querySelectorAll('.scene ellipse'),NS='http://www.w3.org/2000/svg';
+    for(var i=0;i+1<es.length;i+=2){var g=document.createElementNS(NS,'g');g.setAttribute('class','coin c'+(i/2));es[i].parentNode.insertBefore(g,es[i]);g.appendChild(es[i]);g.appendChild(es[i+1])}
+    var pat=document.getElementById('dots'),ps=document.querySelectorAll('.scene path');
+    if(pat&&ps.length>2){
+      var p2=pat.cloneNode(true);p2.id='dots2';p2.setAttribute('patternTransform','translate(4 4)');pat.parentNode.appendChild(p2);
+      var a=ps[1],b=a.cloneNode();b.setAttribute('fill','url(#dots2)');a.parentNode.insertBefore(b,ps[2]);
+      a.setAttribute('class','tw');b.setAttribute('class','tw b');
+    }
+    var box=$('sparks');if(reduce||!box)return;
+    for(var n=0;n<26;n++){var s=document.createElement('i'),z=3+Math.random()*5;
+      s.style.cssText='left:'+(Math.random()*100)+'%;width:'+z+'px;height:'+z+'px;--dx:'+((Math.random()-.5)*60)+'px;animation-duration:'+(7+Math.random()*8)+'s;animation-delay:'+(-Math.random()*14)+'s';
+      box.appendChild(s)}
+  })();
+  go.addEventListener('click',convert);
+
+  dl.addEventListener('click',function(){
+    if(!outBlob)return;
+    if(!downloads){var u=URL.createObjectURL(outBlob),a=document.createElement('a');a.href=u;a.download=outName;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);say('Saved '+outName+'.');return}
+    downloads.save({filename:outName,data:outBlob}).then(function(){say('Saved '+outName+'.')}).catch(function(e){
+      if(e&&e.code==='declined')return;
+      say('Could not save the file ('+((e&&e.code)||'error')+').',true);
+    });
+  });
+})();
+</script>
+</body>
+</html>
